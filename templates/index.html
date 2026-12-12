@@ -4,438 +4,380 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ t.title }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #eef4eb;
-      --surface: #ffffff;
-      --primary: #246a2f;
-      --primary-dark: #184a20;
-      --primary-light: #e3f3e5;
-      --accent: #f59e0b;
-      --text: #1b261d;
-      --muted: #5a6b5d;
-      --border: #d5e2d7;
-      --shadow: 0 8px 24px rgba(24, 74, 32, 0.08);
+      --bg: #f5f5f7;
+      --card: #ffffff;
+      --ink: #1d1d1f;
+      --muted: #6e6e73;
+      --subtle: #e5e5ea;
+      --accent: #166534;
+      --accent-soft: #eef7f1;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --blue: #0284c7;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03);
     }
 
     * { box-sizing: border-box; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
-      max-width: 640px;
+      font-family: "Inter", "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, sans-serif;
+      max-width: 520px;
       margin: 0 auto;
-      padding: 14px 14px 48px;
+      padding: 20px 16px 72px;
       background: var(--bg);
-      color: var(--text);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
       line-height: 1.45;
     }
 
-    /* Header & Language Toggle */
+    /* Minimal Top Header */
     .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-      padding: 4px 2px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--primary), #3ca34d);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-      box-shadow: 0 4px 10px rgba(36, 106, 47, 0.25);
-    }
-
-    h1 {
-      font-size: 21px;
-      margin: 0;
-      color: var(--primary-dark);
-      letter-spacing: -0.3px;
-    }
-
-    button.lang-btn {
-      background: linear-gradient(135deg, #f59e0b, #ea580c);
-      color: #fff;
-      font-weight: 700;
-      font-size: 15px;
-      padding: 9px 16px;
-      border-radius: 999px;
-      border: none;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28);
-      transition: transform 0.15s ease;
-    }
-    button.lang-btn:active { transform: scale(0.96); }
-
-    /* Search Panel */
-    .panel {
-      background: var(--surface);
-      border-radius: 18px;
-      padding: 16px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
       margin-bottom: 18px;
     }
 
-    form {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+    .header h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      margin: 0;
     }
 
-    .input-row {
+    .lang-switch {
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--subtle);
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: background 0.15s;
+    }
+    .lang-switch:hover { background: #fafafa; }
+
+    /* Sleek Search & Crop Card */
+    .search-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    form { display: flex; flex-direction: column; gap: 10px; }
+
+    .search-bar {
       display: flex;
-      gap: 8px;
+      align-items: center;
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 4px 6px 4px 14px;
+      gap: 6px;
     }
 
     input#place {
       flex: 1;
-      font-size: 17px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
-      background: #f9fbf9;
-      color: var(--text);
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    input#place:focus {
-      border-color: var(--primary);
-      background: #fff;
-      box-shadow: 0 0 0 3px rgba(36, 106, 47, 0.15);
-    }
-
-    button.secondary {
-      background: var(--primary-light);
-      color: var(--primary-dark);
-      border: 1.5px solid #b8d8bd;
-      font-weight: 600;
-      font-size: 15px;
-      padding: 11px 14px;
-      border-radius: 12px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: background 0.15s;
-    }
-    button.secondary:hover { background: #d4ecd7; }
-    button.secondary:disabled { opacity: 0.6; cursor: wait; }
-
-    /* Visual Tappable Crop Cards */
-    .crop-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
-      gap: 8px;
-    }
-
-    .crop-tile {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      padding: 10px 6px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
-      background: #f9fbf9;
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-      text-align: center;
-      transition: all 0.15s ease;
-      user-select: none;
-    }
-    .crop-tile:hover { border-color: #96c49d; }
-    .crop-tile.active {
-      background: var(--primary-light);
-      border-color: var(--primary);
-      color: var(--primary-dark);
-      box-shadow: 0 2px 8px rgba(36, 106, 47, 0.18);
-      transform: translateY(-1px);
-    }
-    .crop-emoji { font-size: 22px; line-height: 1.1; }
-
-    button.submit-btn {
-      background: linear-gradient(135deg, var(--primary), #2e853b);
-      color: #fff;
-      font-size: 18px;
-      font-weight: 700;
-      padding: 13px;
-      border-radius: 12px;
       border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 500;
+      color: var(--ink);
+      height: 40px;
+      outline: none;
+    }
+    input#place::placeholder { color: var(--muted); }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border: none;
+      border-radius: 10px;
+      background: var(--card);
+      color: var(--ink);
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(36, 106, 47, 0.25);
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      transition: transform 0.15s ease;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      transition: opacity 0.15s;
     }
-    button.submit-btn:active { transform: scale(0.98); }
+    .icon-btn:hover { opacity: 0.8; }
+    .icon-btn.listening { background: var(--red-soft); color: var(--red); }
 
-    .hint { color: var(--muted); font-size: 14px; margin: 0; min-height: 18px; }
-    .error {
-      background: #fee2e2;
-      color: #991b1b;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border-left: 5px solid #dc2626;
-      font-weight: 600;
-      margin-bottom: 14px;
-    }
-
-    /* Dynamic Weather Mood Hero Card */
-    .hero-card {
-      border-radius: 20px;
-      padding: 20px;
-      color: #fff;
-      margin-bottom: 16px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
-      position: relative;
-      overflow: hidden;
-      background: linear-gradient(135deg, #1f6e33, #3fa34d); /* Default lush green */
-    }
-    .hero-card.mood-sunny {
-      background: linear-gradient(135deg, #d97706, #f59e0b);
-    }
-    .hero-card.mood-rain {
-      background: linear-gradient(135deg, #1e3a5f, #3b82f6);
-    }
-    .hero-card.mood-hot {
-      background: linear-gradient(135deg, #b91c1c, #ea580c);
-    }
-
-    .hero-top {
+    .bottom-controls {
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-    }
-
-    .hero-loc {
-      font-size: 18px;
-      font-weight: 700;
-      margin: 0 0 6px;
-      opacity: 0.96;
-    }
-
-    .hero-temp {
-      font-size: 42px;
-      font-weight: 800;
-      line-height: 1;
-      letter-spacing: -1px;
-    }
-
-    .hero-sub {
-      font-size: 14px;
-      opacity: 0.9;
-      margin-top: 4px;
-    }
-
-    .hero-weather-icon {
-      font-size: 52px;
-      line-height: 1;
-      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
-    }
-
-    /* Action Bar: Listen + WhatsApp Share */
-    .action-bar {
-      display: grid;
-      grid-template-columns: 1fr auto;
       gap: 8px;
-      margin-top: 16px;
+    }
+
+    select#crop-select {
+      flex: 1;
+      height: 44px;
+      border: none;
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 0 12px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .go-btn {
+      height: 44px;
+      padding: 0 20px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s;
+    }
+    .go-btn:hover { opacity: 0.92; }
+
+    .hint { font-size: 13px; color: var(--amber); font-weight: 500; margin: 0; }
+    .hint:empty { display: none; }
+
+    .error {
+      background: var(--red-soft);
+      color: var(--red);
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 14.5px;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    /* Clean Weather Summary Card */
+    .weather-card {
+      background: var(--card);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .loc-name {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+
+    .weather-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .temp-main {
+      font-size: 52px;
+      font-weight: 700;
+      letter-spacing: -2px;
+      line-height: 1;
+    }
+
+    .weather-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 6px;
+      font-weight: 500;
+    }
+
+    /* Subtle 3-Metric Pill Row */
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--bg);
+    }
+
+    .metric {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .metric-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .metric-val { font-size: 14px; font-weight: 700; margin-top: 2px; }
+    .metric-val.safe { color: var(--accent); }
+    .metric-val.watch { color: var(--amber); }
+    .metric-val.severe { color: var(--red); }
+
+    /* Audio & Share Row */
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
     }
 
     #listen {
-      background: rgba(255, 255, 255, 0.95);
-      color: #111827;
+      flex: 1;
+      height: 42px;
+      border: 1px solid var(--subtle);
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #listen.speaking { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+
+    .share-btn {
+      height: 42px;
+      padding: 0 16px;
       border: none;
       border-radius: 12px;
-      padding: 11px 14px;
-      font-size: 16px;
-      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-      transition: all 0.2s;
     }
 
-    #listen.speaking {
-      background: #fef08a;
-      color: #854d0e;
-      animation: pulseRing 1.4s infinite;
+    /* Clean Advice List */
+    .advice-group {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 6px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
     }
 
-    @keyframes pulseRing {
-      0% { box-shadow: 0 0 0 0 rgba(254, 240, 138, 0.7); }
-      70% { box-shadow: 0 0 0 10px rgba(254, 240, 138, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(254, 240, 138, 0); }
-    }
-
-    .wa-btn {
-      background: #25D366;
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      padding: 11px 14px;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
-    }
-
-    /* Advice Cards */
-    .card {
-      padding: 14px 16px;
-      border-radius: 14px;
-      margin: 10px 0;
-      font-size: 16.5px;
-      font-weight: 500;
+    .advice-item {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.04);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--bg);
+      font-size: 15px;
+      font-weight: 500;
     }
-    .card.reading-now {
-      transform: scale(1.02);
-      box-shadow: 0 6px 20px rgba(0,0,0,0.14);
-      outline: 2.5px solid #246a2f;
-    }
-    .card-badge { font-size: 20px; line-height: 1.2; flex-shrink: 0; }
-    .danger { background: #fef2f2; border-left: 6px solid #dc2626; color: #7f1d1d; }
-    .warning { background: #fffbeb; border-left: 6px solid #f59e0b; color: #78350f; }
-    .ok { background: #f0fdf4; border-left: 6px solid #16a34a; color: #14532d; }
+    .advice-item:last-child { border-bottom: none; }
+    .advice-item.reading-now { background: var(--amber-soft); margin: 0 -10px; padding: 14px 10px; border-radius: 12px; }
 
-    /* Section Headings */
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin: 22px 2px 10px;
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-top: 7px;
+      flex-shrink: 0;
     }
-    .section-head h3 {
-      margin: 0;
-      font-size: 17px;
-      color: var(--primary-dark);
-    }
-    .swipe-hint {
-      font-size: 12px;
-      color: var(--muted);
-      background: #e2ebe3;
-      padding: 3px 8px;
-      border-radius: 999px;
-    }
+    .danger .dot { background: var(--red); }
+    .warning .dot { background: var(--amber); }
+    .ok .dot { background: #22c55e; }
 
-    /* Horizontal Swipeable Forecast Strip */
-    .forecast-strip {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      padding: 4px 2px 12px;
-      scroll-snap-type: x mandatory;
-      -webkit-overflow-scrolling: touch;
-    }
-    .forecast-strip::-webkit-scrollbar { height: 6px; }
-    .forecast-strip::-webkit-scrollbar-thumb { background: #bfd3c2; border-radius: 999px; }
-
-    .day-card {
-      flex: 0 0 112px;
-      scroll-snap-align: start;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 10px;
-      text-align: center;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.04);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-    .day-card.rainy-day {
-      background: #eff6ff;
-      border-color: #bfdbfe;
-    }
-    .day-date { font-size: 13px; font-weight: 700; color: var(--muted); }
-    .day-icon { font-size: 26px; line-height: 1; }
-    .day-temps { font-size: 14px; font-weight: 700; color: var(--text); }
-    .day-min { color: var(--muted); font-weight: 500; }
-    .day-rain {
-      font-size: 12px;
+    /* Forecast Table Card */
+    .section-label {
+      font-size: 13px;
       font-weight: 600;
-      color: #1d4ed8;
-      background: #dbeafe;
-      padding: 2px 7px;
-      border-radius: 999px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin: 20px 4px 8px;
     }
-    .day-rain.dry {
-      color: #6b7280;
-      background: #f3f4f6;
+
+    .forecast-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 4px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .f-row {
+      display: grid;
+      grid-template-columns: 86px 28px 68px 1fr;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--bg);
+      font-size: 14.5px;
+      font-weight: 500;
+    }
+    .f-row:last-child { border-bottom: none; }
+
+    .f-rain { color: var(--blue); font-size: 13.5px; font-weight: 600; }
+    .f-rain.dry { color: var(--muted); font-weight: 400; }
+
+    .f-range {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .min-t { color: var(--muted); }
+    .max-t { font-weight: 600; }
+    .bar-track {
+      width: 56px;
+      height: 5px;
+      background: var(--bg);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #60a5fa, #f59e0b);
+      border-radius: 99px;
     }
   </style>
 </head>
 <body>
+
   <div class="header">
-    <div class="brand">
-      <div class="brand-icon">🌾</div>
-      <h1>{{ t.title }}</h1>
-    </div>
-    <!-- Language button: shows the OTHER language. It belongs to the form below. -->
+    <h1>{{ t.title }}</h1>
     <button type="submit" form="advice-form" name="switch_lang"
-            value="{{ 'mr' if lang == 'en' else 'en' }}" formnovalidate class="lang-btn">{{ t.switch }}</button>
+            value="{{ 'mr' if lang == 'en' else 'en' }}" formnovalidate class="lang-switch">{{ t.switch }}</button>
   </div>
 
-  <div class="panel">
+  <div class="search-card">
     <form method="post" id="advice-form">
       <input type="hidden" name="lang" value="{{ lang }}">
-      <input id="place" name="place" placeholder="{{ t.place_ph }}" value="{{ place or '' }}" required>
-      <!-- Filled by the location button. Cleared when you type a place. -->
       <input type="hidden" id="lat" name="lat" value="{{ lat or '' }}">
       <input type="hidden" id="lon" name="lon" value="{{ lon or '' }}">
-      <button type="button" id="use-location" class="secondary">{{ t.use_loc }}</button>
+
+      <div class="search-bar">
+        <input id="place" name="place" placeholder="{{ t.place_ph }}" value="{{ place or '' }}" required>
+        <button type="button" id="voice-search" class="icon-btn" title="Voice search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        </button>
+        <button type="button" id="use-location" class="icon-btn" title="Current GPS location">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
+        </button>
+      </div>
       <p class="hint" id="location-status" role="status"></p>
 
-      <!-- Hidden select kept for seamless form submission, controlled by visual crop tiles -->
-      <select name="crop" id="crop-select" hidden>
-        {% for c in crops %}
-          <option value="{{ c }}" {% if c == selected_crop %}selected{% endif %}>{{ crop_names[c]|capitalize }}</option>
-        {% endfor %}
-      </select>
-
-      <div class="crop-grid" id="crop-grid">
-        {% for c in crops %}
-          <div class="crop-tile {% if c == selected_crop or (not selected_crop and loop.first) %}active{% endif %}"
-               data-crop="{{ c }}">
-            <span class="crop-emoji" data-crop-key="{{ c|lower }}">🌱</span>
-            <span>{{ crop_names[c]|capitalize }}</span>
-          </div>
-        {% endfor %}
+      <div class="bottom-controls">
+        <select name="crop" id="crop-select">
+          {% for c in crops %}
+            <option value="{{ c }}" {% if c == selected_crop %}selected{% endif %}>{{ crop_names[c]|capitalize }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="go-btn" id="submit-btn">{{ t.get_advice }}</button>
       </div>
-
-      <button type="submit" class="submit-btn" id="submit-btn">{{ t.get_advice }}</button>
     </form>
   </div>
 
@@ -443,67 +385,97 @@
 
   {% if result %}
     {% set loc_title = t.advice_for.format(name=result.location.name ~ (', ' ~ result.location.country if result.location.country else ''))|dig(lang) %}
-    {% set ns = namespace(rain_coming=false) %}
+    {% set ns = namespace(max_rain=0.0, max_heat=result.current_temp|float) %}
     {% for d, rain, tmax, tmin in result.days[:3] %}
-      {% if rain|float > 5 %}{% set ns.rain_coming = true %}{% endif %}
+      {% if rain|float > ns.max_rain %}{% set ns.max_rain = rain|float %}{% endif %}
+      {% if tmax|float > ns.max_heat %}{% set ns.max_heat = tmax|float %}{% endif %}
     {% endfor %}
 
-    {% set mood_class = 'mood-rain' if ns.rain_coming else ('mood-hot' if result.current_temp|float >= 36 else 'mood-sunny') %}
-    {% set hero_icon = '🌧️' if ns.rain_coming else ('🔥' if result.current_temp|float >= 36 else '☀️') %}
+    {% set rain_cls = 'severe' if ns.max_rain >= 25 else ('watch' if ns.max_rain >= 4 else 'safe') %}
+    {% set heat_cls = 'severe' if ns.max_heat >= 39 else ('watch' if ns.max_heat >= 34 else 'safe') %}
+    {% set spray_cls = 'severe' if ns.max_rain >= 10 else ('watch' if ns.max_rain >= 3 else 'safe') %}
 
-    <div class="hero-card {{ mood_class }}">
-      <div class="hero-top">
+    <div class="weather-card">
+      <p class="loc-name">{{ loc_title }}</p>
+      <div class="weather-row">
         <div>
-          <p class="hero-loc">{{ loc_title }}</p>
-          <div class="hero-temp">{{ result.current_temp|dig(lang) }}{{ t.unit }}</div>
-          <div class="hero-sub">{{ t.current }}</div>
+          <div class="temp-main">{{ result.current_temp|dig(lang) }}°</div>
+          <div class="weather-sub">{{ t.current }}</div>
         </div>
-        <div class="hero-weather-icon">{{ hero_icon }}</div>
+        {% if ns.max_rain >= 4 %}
+          <svg width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round"><path d="M18 40h28a10 10 0 0 0 1-19.9A14 14 0 0 0 20 18a11 11 0 0 0-2 22z" fill="#e0f2fe"/><line x1="24" y1="46" x2="22" y2="52"/><line x1="33" y1="46" x2="31" y2="52"/><line x1="42" y1="46" x2="40" y2="52"/></svg>
+        {% else %}
+          <svg width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"><circle cx="32" cy="32" r="12" fill="#fef3c7"/><line x1="32" y1="10" x2="32" y2="15"/><line x1="32" y1="49" x2="32" y2="54"/><line x1="10" y1="32" x2="15" y2="32"/><line x1="49" y1="32" x2="54" y2="32"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="44" y1="44" x2="48" y2="48"/><line x1="48" y1="16" x2="44" y2="20"/><line x1="20" y1="44" x2="16" y2="48"/></svg>
+        {% endif %}
       </div>
 
-      <div class="action-bar">
+      <div class="metrics-row">
+        <div class="metric">
+          <div class="metric-label">{{ 'पाऊस' if lang == 'mr' else 'Rain (3d)' }}</div>
+          <div class="metric-val {{ rain_cls }}">{{ (ns.max_rain|round(1))|dig(lang) }} mm</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">{{ 'कमाल तापमान' if lang == 'mr' else 'Peak Heat' }}</div>
+          <div class="metric-val {{ heat_cls }}">{{ (ns.max_heat|round|int)|dig(lang) }}°</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">{{ 'फवारणी' if lang == 'mr' else 'Spraying' }}</div>
+          <div class="metric-val {{ spray_cls }}">{{ 'थांबवा' if (spray_cls!='safe' and lang=='mr') else ('योग्य' if lang=='mr' else ('Hold' if spray_cls!='safe' else 'Good')) }}</div>
+        </div>
+      </div>
+
+      <div class="actions">
         <button type="button" id="listen" data-lang="{{ 'mr-IN' if lang == 'mr' else 'en-IN' }}">{{ t.listen }}</button>
-        <button type="button" id="wa-share" class="wa-btn">📲 {{ 'शेअर' if lang == 'mr' else 'Share' }}</button>
+        <button type="button" id="wa-share" class="share-btn">{{ 'शेअर करा' if lang == 'mr' else 'Share' }}</button>
       </div>
     </div>
 
-    <div id="advice-list">
+    <div class="advice-group" id="advice-list">
       {% for level, text in result.advice %}
-        <div class="card {{ level }}">
-          <span class="card-badge">{{ '🚨' if level == 'danger' else ('⚠️' if level == 'warning' else '✅') }}</span>
+        <div class="advice-item {{ level }}">
+          <span class="dot"></span>
           <span class="card-text">{{ text|dig(lang) }}</span>
         </div>
       {% endfor %}
     </div>
 
-    <div class="section-head">
-      <h3>{{ t.last3 }}</h3>
-      <span class="swipe-hint">← {{ 'सरकवा' if lang == 'mr' else 'Swipe' }} →</span>
-    </div>
-    <div class="forecast-strip">
-      {% for d, rain, tmax, tmin in result.past %}
-        {% set is_rain = rain|float > 2 %}
-        <div class="day-card {% if is_rain %}rainy-day{% endif %}">
-          <div class="day-date">{{ d|nice_date|dig(lang) }}</div>
-          <div class="day-icon">{{ '🌧️' if rain|float >= 15 else ('🌦️' if is_rain else '☀️') }}</div>
-          <div class="day-temps">{{ tmax|dig(lang) }}° / <span class="day-min">{{ tmin|dig(lang) }}°</span></div>
-          <div class="day-rain {% if not is_rain %}dry{% endif %}">💧 {{ rain|dig(lang) }}</div>
+    <div class="section-label">{{ t.fc14 }}</div>
+    <div class="forecast-card">
+      {% for d, rain, tmax, tmin in result.days %}
+        {% set r_num = rain|float %}
+        {% set bar_pct = [[((tmax|float - 15) * 3.5)|int, 20]|max, 100]|min %}
+        <div class="f-row">
+          <span>{{ d|nice_date|dig(lang) }}</span>
+          <span>
+            {% if r_num >= 4 %}
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><path d="M7 16h10a4 4 0 0 0 .5-7.9A5.5 5.5 0 0 0 7 7a4.5 4.5 0 0 0 0 9z"/><line x1="9" y1="19" x2="8" y2="21"/><line x1="14" y1="19" x2="13" y2="21"/></svg>
+            {% else %}
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><circle cx="12" cy="12" r="4"/><line x1="12" y1="3" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21"/><line x1="3" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="21" y2="12"/></svg>
+            {% endif %}
+          </span>
+          <span class="f-rain {% if r_num == 0 %}dry{% endif %}">{{ rain|dig(lang) }}</span>
+          <div class="f-range">
+            <span class="min-t">{{ (tmin|float|round|int)|dig(lang) }}°</span>
+            <div class="bar-track"><div class="bar-fill" style="width: {{ bar_pct }}%"></div></div>
+            <span class="max-t">{{ (tmax|float|round|int)|dig(lang) }}°</span>
+          </div>
         </div>
       {% endfor %}
     </div>
 
-    <div class="section-head">
-      <h3>{{ t.fc14 }}</h3>
-      <span class="swipe-hint">← {{ 'सरकवा' if lang == 'mr' else 'Swipe' }} →</span>
-    </div>
-    <div class="forecast-strip">
-      {% for d, rain, tmax, tmin in result.days %}
-        {% set is_rain = rain|float > 2 %}
-        <div class="day-card {% if is_rain %}rainy-day{% endif %}">
-          <div class="day-date">{{ d|nice_date|dig(lang) }}</div>
-          <div class="day-icon">{{ '⛈️' if rain|float >= 25 else ('🌧️' if is_rain else ('🔥' if tmax|float >= 37 else '☀️')) }}</div>
-          <div class="day-temps">{{ tmax|dig(lang) }}° / <span class="day-min">{{ tmin|dig(lang) }}°</span></div>
-          <div class="day-rain {% if not is_rain %}dry{% endif %}">💧 {{ rain|dig(lang) }}</div>
+    <div class="section-label">{{ t.last3 }}</div>
+    <div class="forecast-card">
+      {% for d, rain, tmax, tmin in result.past %}
+        {% set r_num = rain|float %}
+        <div class="f-row">
+          <span>{{ d|nice_date|dig(lang) }}</span>
+          <span>{{ '🌧' if r_num >= 4 else '☀' }}</span>
+          <span class="f-rain {% if r_num == 0 %}dry{% endif %}">{{ rain|dig(lang) }}</span>
+          <div class="f-range">
+            <span class="min-t">{{ (tmin|float|round|int)|dig(lang) }}°</span>
+            <span>/</span>
+            <span class="max-t">{{ (tmax|float|round|int)|dig(lang) }}°</span>
+          </div>
         </div>
       {% endfor %}
     </div>
@@ -511,52 +483,44 @@
 
   <script>
     const T = {{ t|tojson }};
+    const LANG = "{{ lang }}";
     const form = document.getElementById("advice-form");
     const place = document.getElementById("place");
     const lat = document.getElementById("lat");
     const lon = document.getElementById("lon");
     const status = document.getElementById("location-status");
     const locBtn = document.getElementById("use-location");
-    const submitBtn = document.getElementById("submit-btn");
+    const voiceBtn = document.getElementById("voice-search");
 
-    // Assign crop emojis automatically
-    const CROP_ICONS = {
-      rice: "🌾", wheat: "🌿", cotton: "☁️", sugarcane: "🎋",
-      onion: "🧅", maize: "🌽", soybean: "🫘", tomato: "🍅",
-      potato: "🥔", groundnut: "🥜", jowar: "🌾", bajra: "🌾", gram: "🫛"
-    };
-    document.querySelectorAll(".crop-emoji").forEach(el => {
-      const key = el.dataset.cropKey;
-      if (CROP_ICONS[key]) el.textContent = CROP_ICONS[key];
-    });
-
-    // Tappable crop cards sync with hidden <select>
-    const cropSelect = document.getElementById("crop-select");
-    document.querySelectorAll(".crop-tile").forEach(tile => {
-      tile.addEventListener("click", () => {
-        document.querySelectorAll(".crop-tile").forEach(t => t.classList.remove("active"));
-        tile.classList.add("active");
-        cropSelect.value = tile.dataset.crop;
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRec) {
+      voiceBtn.addEventListener("click", () => {
+        const rec = new SpeechRec();
+        rec.lang = LANG === "mr" ? "mr-IN" : "en-IN";
+        voiceBtn.classList.add("listening");
+        status.textContent = LANG === "mr" ? "गावाचे नाव बोला..." : "Speak village name...";
+        rec.onresult = (e) => {
+          place.value = e.results[0][0].transcript;
+          lat.value = "";
+          lon.value = "";
+          form.submit();
+        };
+        rec.onerror = () => {
+          voiceBtn.classList.remove("listening");
+          status.textContent = LANG === "mr" ? "आवाज ऐकू आला नाही." : "Could not hear clearly.";
+        };
+        rec.onend = () => voiceBtn.classList.remove("listening");
+        rec.start();
       });
-    });
+    } else {
+      voiceBtn.style.display = "none";
+    }
 
-    // Show loading feedback on submit
-    form.addEventListener("submit", () => {
-      submitBtn.style.opacity = "0.8";
-      submitBtn.textContent = "⏳ " + T.get_advice + "...";
-    });
-
-    // Typing a place name means "search by name", so drop old GPS coordinates.
     place.addEventListener("input", () => { lat.value = ""; lon.value = ""; place.setCustomValidity(""); });
-    // The browser's "fill out this field" pop-up, in the page language.
     place.addEventListener("invalid", () => { place.setCustomValidity(T.required); });
 
-    // Use my location
     locBtn.addEventListener("click", () => {
-      if (!navigator.geolocation) {
-        status.textContent = T.no_geo;
-        return;
-      }
+      if (!navigator.geolocation) { status.textContent = T.no_geo; return; }
       status.textContent = T.finding;
       locBtn.disabled = true;
       navigator.geolocation.getCurrentPosition(
@@ -574,30 +538,23 @@
       );
     });
 
-    // One-tap WhatsApp Share
     const waBtn = document.getElementById("wa-share");
     if (waBtn) {
       waBtn.addEventListener("click", () => {
-        const heading = document.querySelector(".hero-loc")?.textContent.trim() || "";
-        const temp = document.querySelector(".hero-temp")?.textContent.trim() || "";
-        const tips = [...document.querySelectorAll(".card-text")]
-          .map(c => "• " + c.textContent.trim())
-          .join("\n");
-        const msg = `🌾 *${T.title}*\n📍 ${heading} (${temp})\n\n${tips}`;
+        const heading = document.querySelector(".loc-name")?.textContent.trim() || "";
+        const temp = document.querySelector(".temp-main")?.textContent.trim() || "";
+        const tips = [...document.querySelectorAll(".card-text")].map(c => "• " + c.textContent.trim()).join("\n");
+        const msg = `${T.title}\n${heading} (${temp})\n\n${tips}`;
         window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
       });
     }
 
-    // Listen to advice with live card highlighting
     const listenBtn = document.getElementById("listen");
     let playing = false;
     if (listenBtn) {
       listenBtn.addEventListener("click", () => {
-        if (!("speechSynthesis" in window)) {
-          listenBtn.textContent = T.no_voice;
-          return;
-        }
-        const cards = [...document.querySelectorAll(".card")];
+        if (!("speechSynthesis" in window)) { listenBtn.textContent = T.no_voice; return; }
+        const cards = [...document.querySelectorAll(".advice-item")];
         const clearHighlight = () => cards.forEach(c => c.classList.remove("reading-now"));
 
         if (playing) {
@@ -620,14 +577,11 @@
           else { status.textContent = T.voice_none; }
         }
 
-        // Build queue per card so each card highlights while being read
         const queue = [];
         cards.forEach(card => {
           let txt = card.querySelector(".card-text").textContent.trim();
           if (listenBtn.dataset.lang === "en-IN") txt = txt.replace(/ mm/g, " millimetres");
-          txt.split(/(?<=[.।])\s+/).filter(Boolean).forEach(sentence => {
-            queue.push({ card, sentence });
-          });
+          txt.split(/(?<=[.।])\s+/).filter(Boolean).forEach(sentence => queue.push({ card, sentence }));
         });
 
         listenBtn.textContent = T.stop;
@@ -647,10 +601,7 @@
             if (chosen) speech.voice = chosen;
             speech.lang = langCode;
             speech.rate = 0.9;
-            speech.onstart = () => {
-              clearHighlight();
-              item.card.classList.add("reading-now");
-            };
+            speech.onstart = () => { clearHighlight(); item.card.classList.add("reading-now"); };
             if (i === queue.length - 1) speech.onend = reset;
             speech.onerror = (e) => {
               if (e.error === "canceled" || e.error === "interrupted") return;
