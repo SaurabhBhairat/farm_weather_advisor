@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ t.title }}</title>
+  <style>
+    :root {
+      --bg: #eef4eb;
+      --surface: #ffffff;
+      --primary: #246a2f;
+      --primary-dark: #184a20;
+      --primary-light: #e3f3e5;
+      --accent: #f59e0b;
+      --text: #1b261d;
+      --muted: #5a6b5d;
+      --border: #d5e2d7;
+      --shadow: 0 8px 24px rgba(24, 74, 32, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 14px 14px 48px;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    /* Header & Language Toggle */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 4px 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #3ca34d);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 4px 10px rgba(36, 106, 47, 0.25);
+    }
+
+    h1 {
+      font-size: 21px;
+      margin: 0;
+      color: var(--primary-dark);
+      letter-spacing: -0.3px;
+    }
+
+    button.lang-btn {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28);
+      transition: transform 0.15s ease;
+    }
+    button.lang-btn:active { transform: scale(0.96); }
+
+    /* Search Panel */
+    .panel {
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input#place {
+      flex: 1;
+      font-size: 17px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #f9fbf9;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input#place:focus {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(36, 106, 47, 0.15);
+    }
+
+    button.secondary {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1.5px solid #b8d8bd;
+      font-weight: 600;
+      font-size: 15px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    button.secondary:hover { background: #d4ecd7; }
+    button.secondary:disabled { opacity: 0.6; cursor: wait; }
+
+    /* Visual Tappable Crop Cards */
+    .crop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+      gap: 8px;
+    }
+
+    .crop-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 10px 6px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #f9fbf9;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      text-align: center;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+    .crop-tile:hover { border-color: #96c49d; }
+    .crop-tile.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+      box-shadow: 0 2px 8px rgba(36, 106, 47, 0.18);
+      transform: translateY(-1px);
+    }
+    .crop-emoji { font-size: 22px; line-height: 1.1; }
+
+    button.submit-btn {
+      background: linear-gradient(135deg, var(--primary), #2e853b);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      padding: 13px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(36, 106, 47, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.15s ease;
+    }
+    button.submit-btn:active { transform: scale(0.98); }
+
+    .hint { color: var(--muted); font-size: 14px; margin: 0; min-height: 18px; }
+    .error {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border-left: 5px solid #dc2626;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    /* Dynamic Weather Mood Hero Card */
+    .hero-card {
+      border-radius: 20px;
+      padding: 20px;
+      color: #fff;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #1f6e33, #3fa34d); /* Default lush green */
+    }
+    .hero-card.mood-sunny {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+    }
+    .hero-card.mood-rain {
+      background: linear-gradient(135deg, #1e3a5f, #3b82f6);
+    }
+    .hero-card.mood-hot {
+      background: linear-gradient(135deg, #b91c1c, #ea580c);
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .hero-loc {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0 0 6px;
+      opacity: 0.96;
+    }
+
+    .hero-temp {
+      font-size: 42px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -1px;
+    }
+
+    .hero-sub {
+      font-size: 14px;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+
+    .hero-weather-icon {
+      font-size: 52px;
+      line-height: 1;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+    }
+
+    /* Action Bar: Listen + WhatsApp Share */
+    .action-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    #listen {
+      background: rgba(255, 255, 255, 0.95);
+      color: #111827;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      transition: all 0.2s;
+    }
+
+    #listen.speaking {
+      background: #fef08a;
+      color: #854d0e;
+      animation: pulseRing 1.4s infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(254, 240, 138, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(254, 240, 138, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(254, 240, 138, 0); }
+    }
+
+    .wa-btn {
+      background: #25D366;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+    }
+
+    /* Advice Cards */
+    .card {
+      padding: 14px 16px;
+      border-radius: 14px;
+      margin: 10px 0;
+      font-size: 16.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card.reading-now {
+      transform: scale(1.02);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.14);
+      outline: 2.5px solid #246a2f;
+    }
+    .card-badge { font-size: 20px; line-height: 1.2; flex-shrink: 0; }
+    .danger { background: #fef2f2; border-left: 6px solid #dc2626; color: #7f1d1d; }
+    .warning { background: #fffbeb; border-left: 6px solid #f59e0b; color: #78350f; }
+    .ok { background: #f0fdf4; border-left: 6px solid #16a34a; color: #14532d; }
+
+    /* Section Headings */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 22px 2px 10px;
+    }
+    .section-head h3 {
+      margin: 0;
+      font-size: 17px;
+      color: var(--primary-dark);
+    }
+    .swipe-hint {
+      font-size: 12px;
+      color: var(--muted);
+      background: #e2ebe3;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    /* Horizontal Swipeable Forecast Strip */
+    .forecast-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 4px 2px 12px;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+    .forecast-strip::-webkit-scrollbar { height: 6px; }
+    .forecast-strip::-webkit-scrollbar-thumb { background: #bfd3c2; border-radius: 999px; }
+
+    .day-card {
+      flex: 0 0 112px;
+      scroll-snap-align: start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .day-card.rainy-day {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+    .day-date { font-size: 13px; font-weight: 700; color: var(--muted); }
+    .day-icon { font-size: 26px; line-height: 1; }
+    .day-temps { font-size: 14px; font-weight: 700; color: var(--text); }
+    .day-min { color: var(--muted); font-weight: 500; }
+    .day-rain {
+      font-size: 12px;
+      font-weight: 600;
+      color: #1d4ed8;
+      background: #dbeafe;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .day-rain.dry {
+      color: #6b7280;
+      background: #f3f4f6;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">
+      <div class="brand-icon">🌾</div>
+      <h1>{{ t.title }}</h1>
+    </div>
+    <!-- Language button: shows the OTHER language. It belongs to the form below. -->
+    <button type="submit" form="advice-form" name="switch_lang"
+            value="{{ 'mr' if lang == 'en' else 'en' }}" formnovalidate class="lang-btn">{{ t.switch }}</button>
+  </div>
+
+  <div class="panel">
+    <form method="post" id="advice-form">
+      <input type="hidden" name="lang" value="{{ lang }}">
+      <input id="place" name="place" placeholder="{{ t.place_ph }}" value="{{ place or '' }}" required>
+      <!-- Filled by the location button. Cleared when you type a place. -->
+      <input type="hidden" id="lat" name="lat" value="{{ lat or '' }}">
+      <input type="hidden" id="lon" name="lon" value="{{ lon or '' }}">
+      <button type="button" id="use-location" class="secondary">{{ t.use_loc }}</button>
+      <p class="hint" id="location-status" role="status"></p>
+
+      <!-- Hidden select kept for seamless form submission, controlled by visual crop tiles -->
+      <select name="crop" id="crop-select" hidden>
+        {% for c in crops %}
+          <option value="{{ c }}" {% if c == selected_crop %}selected{% endif %}>{{ crop_names[c]|capitalize }}</option>
+        {% endfor %}
+      </select>
+
+      <div class="crop-grid" id="crop-grid">
+        {% for c in crops %}
+          <div class="crop-tile {% if c == selected_crop or (not selected_crop and loop.first) %}active{% endif %}"
+               data-crop="{{ c }}">
+            <span class="crop-emoji" data-crop-key="{{ c|lower }}">🌱</span>
+            <span>{{ crop_names[c]|capitalize }}</span>
+          </div>
+        {% endfor %}
+      </div>
+
+      <button type="submit" class="submit-btn" id="submit-btn">{{ t.get_advice }}</button>
+    </form>
+  </div>
+
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+  {% if result %}
+    {% set loc_title = t.advice_for.format(name=result.location.name ~ (', ' ~ result.location.country if result.location.country else ''))|dig(lang) %}
+    {% set ns = namespace(rain_coming=false) %}
+    {% for d, rain, tmax, tmin in result.days[:3] %}
+      {% if rain|float > 5 %}{% set ns.rain_coming = true %}{% endif %}
+    {% endfor %}
+
+    {% set mood_class = 'mood-rain' if ns.rain_coming else ('mood-hot' if result.current_temp|float >= 36 else 'mood-sunny') %}
+    {% set hero_icon = '🌧️' if ns.rain_coming else ('🔥' if result.current_temp|float >= 36 else '☀️') %}
+
+    <div class="hero-card {{ mood_class }}">
+      <div class="hero-top">
+        <div>
+          <p class="hero-loc">{{ loc_title }}</p>
+          <div class="hero-temp">{{ result.current_temp|dig(lang) }}{{ t.unit }}</div>
+          <div class="hero-sub">{{ t.current }}</div>
+        </div>
+        <div class="hero-weather-icon">{{ hero_icon }}</div>
+      </div>
+
+      <div class="action-bar">
+        <button type="button" id="listen" data-lang="{{ 'mr-IN' if lang == 'mr' else 'en-IN' }}">{{ t.listen }}</button>
+        <button type="button" id="wa-share" class="wa-btn">📲 {{ 'शेअर' if lang == 'mr' else 'Share' }}</button>
+      </div>
+    </div>
+
+    <div id="advice-list">
+      {% for level, text in result.advice %}
+        <div class="card {{ level }}">
+          <span class="card-badge">{{ '🚨' if level == 'danger' else ('⚠️' if level == 'warning' else '✅') }}</span>
+          <span class="card-text">{{ text|dig(lang) }}</span>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="section-head">
+      <h3>{{ t.last3 }}</h3>
+      <span class="swipe-hint">← {{ 'सरकवा' if lang == 'mr' else 'Swipe' }} →</span>
+    </div>
+    <div class="forecast-strip">
+      {% for d, rain, tmax, tmin in result.past %}
+        {% set is_rain = rain|float > 2 %}
+        <div class="day-card {% if is_rain %}rainy-day{% endif %}">
+          <div class="day-date">{{ d|nice_date|dig(lang) }}</div>
+          <div class="day-icon">{{ '🌧️' if rain|float >= 15 else ('🌦️' if is_rain else '☀️') }}</div>
+          <div class="day-temps">{{ tmax|dig(lang) }}° / <span class="day-min">{{ tmin|dig(lang) }}°</span></div>
+          <div class="day-rain {% if not is_rain %}dry{% endif %}">💧 {{ rain|dig(lang) }}</div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="section-head">
+      <h3>{{ t.fc14 }}</h3>
+      <span class="swipe-hint">← {{ 'सरकवा' if lang == 'mr' else 'Swipe' }} →</span>
+    </div>
+    <div class="forecast-strip">
+      {% for d, rain, tmax, tmin in result.days %}
+        {% set is_rain = rain|float > 2 %}
+        <div class="day-card {% if is_rain %}rainy-day{% endif %}">
+          <div class="day-date">{{ d|nice_date|dig(lang) }}</div>
+          <div class="day-icon">{{ '⛈️' if rain|float >= 25 else ('🌧️' if is_rain else ('🔥' if tmax|float >= 37 else '☀️')) }}</div>
+          <div class="day-temps">{{ tmax|dig(lang) }}° / <span class="day-min">{{ tmin|dig(lang) }}°</span></div>
+          <div class="day-rain {% if not is_rain %}dry{% endif %}">💧 {{ rain|dig(lang) }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <script>
+    const T = {{ t|tojson }};
+    const form = document.getElementById("advice-form");
+    const place = document.getElementById("place");
+    const lat = document.getElementById("lat");
+    const lon = document.getElementById("lon");
+    const status = document.getElementById("location-status");
+    const locBtn = document.getElementById("use-location");
+    const submitBtn = document.getElementById("submit-btn");
+
+    // Assign crop emojis automatically
+    const CROP_ICONS = {
+      rice: "🌾", wheat: "🌿", cotton: "☁️", sugarcane: "🎋",
+      onion: "🧅", maize: "🌽", soybean: "🫘", tomato: "🍅",
+      potato: "🥔", groundnut: "🥜", jowar: "🌾", bajra: "🌾", gram: "🫛"
+    };
+    document.querySelectorAll(".crop-emoji").forEach(el => {
+      const key = el.dataset.cropKey;
+      if (CROP_ICONS[key]) el.textContent = CROP_ICONS[key];
+    });
+
+    // Tappable crop cards sync with hidden <select>
+    const cropSelect = document.getElementById("crop-select");
+    document.querySelectorAll(".crop-tile").forEach(tile => {
+      tile.addEventListener("click", () => {
+        document.querySelectorAll(".crop-tile").forEach(t => t.classList.remove("active"));
+        tile.classList.add("active");
+        cropSelect.value = tile.dataset.crop;
+      });
+    });
+
+    // Show loading feedback on submit
+    form.addEventListener("submit", () => {
+      submitBtn.style.opacity = "0.8";
+      submitBtn.textContent = "⏳ " + T.get_advice + "...";
+    });
+
+    // Typing a place name means "search by name", so drop old GPS coordinates.
+    place.addEventListener("input", () => { lat.value = ""; lon.value = ""; place.setCustomValidity(""); });
+    // The browser's "fill out this field" pop-up, in the page language.
+    place.addEventListener("invalid", () => { place.setCustomValidity(T.required); });
+
+    // Use my location
+    locBtn.addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        status.textContent = T.no_geo;
+        return;
+      }
+      status.textContent = T.finding;
+      locBtn.disabled = true;
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          lat.value = pos.coords.latitude.toFixed(3);
+          lon.value = pos.coords.longitude.toFixed(3);
+          place.value = T.your_location;
+          form.submit();
+        },
+        (err) => {
+          locBtn.disabled = false;
+          status.textContent = T["loc_" + err.code] || T.loc_2;
+        },
+        { timeout: 12000 }
+      );
+    });
+
+    // One-tap WhatsApp Share
+    const waBtn = document.getElementById("wa-share");
+    if (waBtn) {
+      waBtn.addEventListener("click", () => {
+        const heading = document.querySelector(".hero-loc")?.textContent.trim() || "";
+        const temp = document.querySelector(".hero-temp")?.textContent.trim() || "";
+        const tips = [...document.querySelectorAll(".card-text")]
+          .map(c => "• " + c.textContent.trim())
+          .join("\n");
+        const msg = `🌾 *${T.title}*\n📍 ${heading} (${temp})\n\n${tips}`;
+        window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+      });
+    }
+
+    // Listen to advice with live card highlighting
+    const listenBtn = document.getElementById("listen");
+    let playing = false;
+    if (listenBtn) {
+      listenBtn.addEventListener("click", () => {
+        if (!("speechSynthesis" in window)) {
+          listenBtn.textContent = T.no_voice;
+          return;
+        }
+        const cards = [...document.querySelectorAll(".card")];
+        const clearHighlight = () => cards.forEach(c => c.classList.remove("reading-now"));
+
+        if (playing) {
+          playing = false;
+          speechSynthesis.cancel();
+          clearHighlight();
+          listenBtn.classList.remove("speaking");
+          listenBtn.textContent = T.listen;
+          return;
+        }
+
+        let langCode = listenBtn.dataset.lang;
+        const voices = speechSynthesis.getVoices();
+        const find = (code) => voices.find(v => v.lang.replace("_", "-").toLowerCase() === code.toLowerCase());
+        let chosen = find(langCode);
+        status.textContent = "";
+        if (!chosen && langCode === "mr-IN") {
+          chosen = find("hi-IN");
+          if (chosen) { langCode = "hi-IN"; status.textContent = T.voice_fallback; }
+          else { status.textContent = T.voice_none; }
+        }
+
+        // Build queue per card so each card highlights while being read
+        const queue = [];
+        cards.forEach(card => {
+          let txt = card.querySelector(".card-text").textContent.trim();
+          if (listenBtn.dataset.lang === "en-IN") txt = txt.replace(/ mm/g, " millimetres");
+          txt.split(/(?<=[.।])\s+/).filter(Boolean).forEach(sentence => {
+            queue.push({ card, sentence });
+          });
+        });
+
+        listenBtn.textContent = T.stop;
+        listenBtn.classList.add("speaking");
+        playing = true;
+
+        const reset = () => {
+          playing = false;
+          clearHighlight();
+          listenBtn.classList.remove("speaking");
+          listenBtn.textContent = T.listen;
+        };
+
+        const startSpeaking = () => {
+          queue.forEach((item, i) => {
+            const speech = new SpeechSynthesisUtterance(item.sentence);
+            if (chosen) speech.voice = chosen;
+            speech.lang = langCode;
+            speech.rate = 0.9;
+            speech.onstart = () => {
+              clearHighlight();
+              item.card.classList.add("reading-now");
+            };
+            if (i === queue.length - 1) speech.onend = reset;
+            speech.onerror = (e) => {
+              if (e.error === "canceled" || e.error === "interrupted") return;
+              status.textContent = "Voice error: " + e.error;
+              reset();
+            };
+            speechSynthesis.speak(speech);
+          });
+        };
+
+        if (speechSynthesis.speaking || speechSynthesis.pending) {
+          speechSynthesis.cancel();
+          setTimeout(startSpeaking, 300);
+        } else {
+          startSpeaking();
+        }
+      });
+    }
+  </script>
+</body>
+</html>
