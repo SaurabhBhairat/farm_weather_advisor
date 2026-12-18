@@ -3,6 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#166534">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon.svg">
   <title>{{ t.title }}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,11 +41,12 @@
       line-height: 1.45;
     }
 
-    /* Minimal Top Header */
+    /* Top Header */
     .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       margin-bottom: 18px;
     }
 
@@ -50,6 +55,25 @@
       font-weight: 700;
       letter-spacing: -0.4px;
       margin: 0;
+    }
+
+    .header-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .install-pill {
+      display: none;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     .lang-switch {
@@ -67,7 +91,7 @@
     }
     .lang-switch:hover { background: #fafafa; }
 
-    /* Sleek Search & Crop Card */
+    /* Search & Saved Villages Card */
     .search-card {
       background: var(--card);
       border-radius: 20px;
@@ -116,6 +140,35 @@
     }
     .icon-btn:hover { opacity: 0.8; }
     .icon-btn.listening { background: var(--red-soft); color: var(--red); }
+
+    /* Saved Villages Strip */
+    .saved-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .saved-strip:empty { display: none; }
+
+    .saved-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--subtle);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .saved-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .saved-del {
+      color: var(--muted);
+      font-weight: 700;
+      padding-left: 2px;
+    }
+    .saved-del:hover { color: var(--red); }
 
     .bottom-controls {
       display: flex;
@@ -166,7 +219,7 @@
       margin-bottom: 16px;
     }
 
-    /* Clean Weather Summary Card */
+    /* Weather Summary Card */
     .weather-card {
       background: var(--card);
       border-radius: 22px;
@@ -202,7 +255,6 @@
       font-weight: 500;
     }
 
-    /* Subtle 3-Metric Pill Row */
     .metrics-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -224,41 +276,45 @@
     .metric-val.watch { color: var(--amber); }
     .metric-val.severe { color: var(--red); }
 
-    /* Audio & Share Row */
+    /* Audio, Share & Print Action Bar */
     .actions {
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
       gap: 8px;
       margin-top: 14px;
     }
 
     #listen {
-      flex: 1;
       height: 42px;
       border: 1px solid var(--subtle);
       border-radius: 12px;
       background: var(--card);
       color: var(--ink);
       font-family: inherit;
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
     }
     #listen.speaking { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
 
-    .share-btn {
+    .action-pill {
       height: 42px;
-      padding: 0 16px;
+      padding: 0 14px;
       border: none;
       border-radius: 12px;
       background: var(--accent-soft);
       color: var(--accent);
       font-family: inherit;
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
     }
+    .print-pill {
+      background: var(--bg);
+      color: var(--ink);
+    }
 
-    /* Clean Advice List */
+    /* Advice List */
     .advice-group {
       background: var(--card);
       border-radius: 20px;
@@ -343,14 +399,34 @@
       background: linear-gradient(90deg, #60a5fa, #f59e0b);
       border-radius: 99px;
     }
+
+    /* Clean Printable / PDF Farmer Report Layout */
+    @media print {
+      body {
+        background: #ffffff !important;
+        max-width: 100%;
+        padding: 0;
+      }
+      .search-card, .header-btns, .actions, .hint {
+        display: none !important;
+      }
+      .weather-card, .advice-group, .forecast-card {
+        box-shadow: none !important;
+        border: 1px solid #d1d5db;
+        break-inside: avoid;
+      }
+    }
   </style>
 </head>
 <body>
 
   <div class="header">
     <h1>{{ t.title }}</h1>
-    <button type="submit" form="advice-form" name="switch_lang"
-            value="{{ 'mr' if lang == 'en' else 'en' }}" formnovalidate class="lang-switch">{{ t.switch }}</button>
+    <div class="header-btns">
+      <button type="button" id="install-btn" class="install-pill">{{ '+ अ‍ॅप' if lang == 'mr' else '+ Install' }}</button>
+      <button type="submit" form="advice-form" name="switch_lang"
+              value="{{ 'mr' if lang == 'en' else 'en' }}" formnovalidate class="lang-switch">{{ t.switch }}</button>
+    </div>
   </div>
 
   <div class="search-card">
@@ -368,6 +444,10 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
         </button>
       </div>
+
+      <!-- Saved Favorite Villages Chips -->
+      <div class="saved-strip" id="saved-villages"></div>
+
       <p class="hint" id="location-status" role="status"></p>
 
       <div class="bottom-controls">
@@ -385,8 +465,9 @@
 
   {% if result %}
     {% set loc_title = t.advice_for.format(name=result.location.name ~ (', ' ~ result.location.country if result.location.country else ''))|dig(lang) %}
-    {% set ns = namespace(max_rain=0.0, max_heat=result.current_temp|float) %}
+    {% set ns = namespace(max_rain=0.0, total_rain=0.0, max_heat=result.current_temp|float) %}
     {% for d, rain, tmax, tmin in result.days[:3] %}
+      {% set ns.total_rain = ns.total_rain + rain|float %}
       {% if rain|float > ns.max_rain %}{% set ns.max_rain = rain|float %}{% endif %}
       {% if tmax|float > ns.max_heat %}{% set ns.max_heat = tmax|float %}{% endif %}
     {% endfor %}
@@ -395,7 +476,7 @@
     {% set heat_cls = 'severe' if ns.max_heat >= 39 else ('watch' if ns.max_heat >= 34 else 'safe') %}
     {% set spray_cls = 'severe' if ns.max_rain >= 10 else ('watch' if ns.max_rain >= 3 else 'safe') %}
 
-    <div class="weather-card">
+    <div class="weather-card" data-resolved-place="{{ result.location.name }}">
       <p class="loc-name">{{ loc_title }}</p>
       <div class="weather-row">
         <div>
@@ -411,8 +492,8 @@
 
       <div class="metrics-row">
         <div class="metric">
-          <div class="metric-label">{{ 'पाऊस' if lang == 'mr' else 'Rain (3d)' }}</div>
-          <div class="metric-val {{ rain_cls }}">{{ (ns.max_rain|round(1))|dig(lang) }} mm</div>
+          <div class="metric-label">{{ 'पाऊस (३ दिवस)' if lang == 'mr' else 'Rain (3d)' }}</div>
+          <div class="metric-val {{ rain_cls }}">{{ (ns.total_rain|round(1))|dig(lang) }} {{ 'मिमी' if lang == 'mr' else 'mm' }}</div>
         </div>
         <div class="metric">
           <div class="metric-label">{{ 'कमाल तापमान' if lang == 'mr' else 'Peak Heat' }}</div>
@@ -426,7 +507,8 @@
 
       <div class="actions">
         <button type="button" id="listen" data-lang="{{ 'mr-IN' if lang == 'mr' else 'en-IN' }}">{{ t.listen }}</button>
-        <button type="button" id="wa-share" class="share-btn">{{ 'शेअर करा' if lang == 'mr' else 'Share' }}</button>
+        <button type="button" id="wa-share" class="action-pill">{{ 'शेअर' if lang == 'mr' else 'Share' }}</button>
+        <button type="button" id="print-report" class="action-pill print-pill">{{ 'PDF / प्रिंट' if lang == 'mr' else 'Report PDF' }}</button>
       </div>
     </div>
 
@@ -492,6 +574,83 @@
     const locBtn = document.getElementById("use-location");
     const voiceBtn = document.getElementById("voice-search");
 
+    // 1. Register PWA Service Worker & Install Prompt
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+    let deferredPrompt = null;
+    const installBtn = document.getElementById("install-btn");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = "inline-block";
+    });
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = "none";
+    });
+
+    // 2. Auto-Save & Render Favorite Villages (localStorage)
+    const STORAGE_KEY = "farmWeatherSavedVillages";
+    const savedStrip = document.getElementById("saved-villages");
+
+    function getSavedVillages() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+      catch { return []; }
+    }
+
+    function saveVillage(name) {
+      if (!name || name === T.your_location || name.includes(",")) return;
+      const clean = name.trim();
+      let list = getSavedVillages().filter(v => v.toLowerCase() !== clean.toLowerCase());
+      list.unshift(clean);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 5)));
+    }
+
+    function renderSavedVillages() {
+      const list = getSavedVillages();
+      savedStrip.innerHTML = "";
+      list.forEach(village => {
+        const chip = document.createElement("span");
+        chip.className = "saved-chip";
+        chip.textContent = village;
+        chip.addEventListener("click", () => {
+          place.value = village;
+          lat.value = "";
+          lon.value = "";
+          form.submit();
+        });
+
+        const del = document.createElement("span");
+        del.className = "saved-del";
+        del.textContent = "×";
+        del.title = "Remove";
+        del.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const updated = getSavedVillages().filter(v => v !== village);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+          renderSavedVillages();
+        });
+
+        chip.appendChild(del);
+        savedStrip.appendChild(chip);
+      });
+    }
+
+    const resolvedEl = document.querySelector("[data-resolved-place]");
+    if (resolvedEl) saveVillage(resolvedEl.dataset.resolvedPlace);
+    renderSavedVillages();
+
+    // 3. Printable / Save as PDF Farmer Report
+    const printBtn = document.getElementById("print-report");
+    if (printBtn) {
+      printBtn.addEventListener("click", () => window.print());
+    }
+
+    // Voice Village Search
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRec) {
       voiceBtn.addEventListener("click", () => {

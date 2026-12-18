@@ -2,7 +2,7 @@ import requests
 
 from datetime import datetime
 
-from flask import Flask, render_template, request
+from flask import Flask, Response, render_template, request
 
 from advice import CROPS, CROP_NAMES, generate_advice
 
@@ -196,6 +196,45 @@ def index():
             context["error"] = t["err_net"]
     return render_template("index.html", **context)
 
+@app.route("/manifest.json")
+def manifest():
+    return {
+        "name": "Farm Weather Advisor",
+        "short_name": "FarmWeather",
+        "start_url": "/",
+        "display": "standalone",
+        "background_color": "#f5f5f7",
+        "theme_color": "#166534",
+        "icons": [
+            {"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+        ],
+    }
+
+
+@app.route("/icon.svg")
+def app_icon():
+    svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+      <rect width="128" height="128" rx="28" fill="#166534"/>
+      <circle cx="88" cy="38" r="14" fill="#facc15"/>
+      <path d="M24 94c18-16 38-16 56 0 10-8 20-8 28 0v14H24z" fill="#22c55e"/>
+      <path d="M52 94V52m0 14c-10-4-16-12-16-20 8 0 14 6 16 20zm0 8c10-4 16-12 16-20-8 0-14 6-16 20z"
+            stroke="#ffffff" stroke-width="5" stroke-linecap="round" fill="none"/>
+    </svg>"""
+    return Response(svg, mimetype="image/svg+xml")
+
+
+@app.route("/sw.js")
+def service_worker():
+    js = """
+    self.addEventListener('install', () => self.skipWaiting());
+    self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+    self.addEventListener('fetch', (e) => {
+      if (e.request.method === 'GET') {
+        e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+      }
+    });
+    """
+    return Response(js, mimetype="application/javascript")
 
 if __name__ == "__main__":
     app.run(debug=True)

@@ -7,16 +7,54 @@ CROPS = {
     "wheat": {"weekly_water_mm": 30, "max_safe_temp": 35},
     "cotton": {"weekly_water_mm": 35, "max_safe_temp": 40},
     "sugarcane": {"weekly_water_mm": 45, "max_safe_temp": 40},
-    "tomato": {"weekly_water_mm": 30, "max_safe_temp": 35},
+    "soybean": {"weekly_water_mm": 30, "max_safe_temp": 36},
+    "onion": {"weekly_water_mm": 25, "max_safe_temp": 35, "rain_sensitive": True},
+    "jowar": {"weekly_water_mm": 25, "max_safe_temp": 38},
+    "tur": {"weekly_water_mm": 25, "max_safe_temp": 36},
+    "maize": {"weekly_water_mm": 35, "max_safe_temp": 37},
+    "tomato": {"weekly_water_mm": 30, "max_safe_temp": 35, "rain_sensitive": True},
 }
 
 LANGS = ("en", "hi", "mr")
 
 # Crop names as they appear inside the sentences.
 CROP_NAMES = {
-    "en": {"rice": "rice", "wheat": "wheat", "cotton": "cotton", "sugarcane": "sugarcane", "tomato": "tomato"},
-    "hi": {"rice": "धान", "wheat": "गेहूं", "cotton": "कपास", "sugarcane": "गन्ना", "tomato": "टमाटर"},
-    "mr": {"rice": "भात", "wheat": "गहू", "cotton": "कापूस", "sugarcane": "ऊस", "tomato": "टोमॅटो"},
+    "en": {
+        "rice": "rice",
+        "wheat": "wheat",
+        "cotton": "cotton",
+        "sugarcane": "sugarcane",
+        "soybean": "soybean",
+        "onion": "onion",
+        "jowar": "jowar",
+        "tur": "tur",
+        "maize": "maize",
+        "tomato": "tomato",
+    },
+    "hi": {
+        "rice": "धान",
+        "wheat": "गेहूं",
+        "cotton": "कपास",
+        "sugarcane": "गन्ना",
+        "soybean": "सोयाबीन",
+        "onion": "प्याज",
+        "jowar": "ज्वार",
+        "tur": "अरहर (तूर)",
+        "maize": "मक्का",
+        "tomato": "टमाटर",
+    },
+    "mr": {
+        "rice": "भात",
+        "wheat": "गहू",
+        "cotton": "कापूस",
+        "sugarcane": "ऊस",
+        "soybean": "सोयाबीन",
+        "onion": "कांदा",
+        "jowar": "ज्वारी",
+        "tur": "तूर",
+        "maize": "मका",
+        "tomato": "टोमॅटो",
+    },
 }
 
 # Every advice sentence, once per language. {name} parts are filled in below.
@@ -25,6 +63,11 @@ MESSAGES = {
         "en": "Heavy rain ({mm} mm) expected on {day}. Clear field drains and avoid fertilizer or spraying before it.",
         "hi": "{day} को भारी बारिश ({mm} मिमी) की संभावना है। खेत की नालियां साफ करें और इससे पहले खाद या छिड़काव न करें।",
         "mr": "{day} रोजी जोरदार पाऊस ({mm} मिमी) अपेक्षित आहे. शेतातील चर साफ करा आणि त्यापूर्वी खत किंवा फवारणी करू नका.",
+    },
+    "delicate_rain": {
+        "en": "Rain ({mm} mm) expected on {day}. {crop} is sensitive to fungal rot—avoid irrigation, cover harvested produce, and plan a preventive fungicide spray after rain.",
+        "hi": "{day} को बारिश ({mm} मिमी) की संभावना है। {crop} में फफूंद सड़न का खतरा है—सिंचाई रोकें, कटी उपज ढकें और बारिश के बाद फफूंदनाशी का छिड़काव करें।",
+        "mr": "{day} रोजी पाऊस ({mm} मिमी) अपेक्षित आहे. {crop} पिकावर करपा व सड रोगाचा धोका आहे—सिंचन थांबवा, काढलेला माल झाका आणि पावसानंतर बुरशीनाशक फवारणी करा.",
     },
     "dry": {
         "en": "A dry spell of about {n} days is likely. Store water now and irrigate early morning or evening.",
@@ -77,10 +120,15 @@ def generate_advice(crop_name, daily, lang="en"):
 
     # 1. Heavy rain in the next 3 days -> drainage / protect harvest
     heavy = [(daily["time"][i], rain[i]) for i in range(min(3, len(rain))) if rain[i] >= 40]
+    moderate_delicate = [(daily["time"][i], rain[i]) for i in range(min(3, len(rain))) if rain[i] >= 15]
     if heavy:
         day, mm = heavy[0]
         day = datetime.strptime(day, "%Y-%m-%d").strftime("%d-%m-%Y")
         advice.append(("danger", say("heavy", mm=f"{mm:.0f}", day=day)))
+    elif crop.get("rain_sensitive") and moderate_delicate:
+        day, mm = moderate_delicate[0]
+        day = datetime.strptime(day, "%Y-%m-%d").strftime("%d-%m-%Y")
+        advice.append(("warning", say("delicate_rain", mm=f"{mm:.0f}", day=day, crop=crop_label.capitalize())))
 
     # 2. Dry spell detection
     dry_run, longest = 0, 0
