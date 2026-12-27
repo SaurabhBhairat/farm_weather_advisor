@@ -1,8 +1,13 @@
+import json
+import os
+import unicodedata
+
 import requests
 
 from datetime import datetime
+from functools import lru_cache
 
-from flask import Flask, Response, render_template, request
+from flask import Flask, Response, jsonify, render_template, request
 
 from advice import CROPS, CROP_NAMES, generate_advice
 
@@ -98,15 +103,105 @@ TEXT = {
 }
 
 
+# ---- Your own list of villages and localities (places.json) --------------------------
+# The weather service's place database misses many villages and city neighbourhoods
+# (for example Narhe and Dhayari in Pune). Anything listed in places.json is searched first.
+BASE = os.path.dirname(os.path.abspath(__file__))
+PLACES_FILE = os.path.join(BASE, "places.json")                    # your own places (add villages here)
+MAHA_FILE = os.path.join(BASE, "maharashtra_places.json")          # about 12,000 Maharashtra villages and towns
+
+
+http = requests.Session()   # keeps the connection open, so suggestions come faster
+
+
+def _norm(text):
+    """Lower-case and drop accents, so 'Dhayari' also matches 'Dhayāri'."""
+    text = unicodedata.normalize("NFKD", str(text).casefold())
+    return "".join(c for c in text if not unicodedata.combining(c)).strip()
+
+
+def _place_names(p):
+    return [n for n in [p.get("name"), p.get("name_mr")] + list(p.get("aliases", [])) if n]
+
+
+def _load_file(path):
+    try:
+        with open(path, encoding="utf-8") as f:        # utf-8 is needed for Marathi on Windows
+            items = json.load(f)
+        return [p for p in items if isinstance(p, dict) and "name" in p and "lat" in p and "lon" in p]
+    except FileNotFoundError:
+        return []
+    except (ValueError, OSError) as err:               # a typo in a file must not stop the site
+        print(os.path.basename(path), "could not be read:", err)
+        return []
+
+
+def _load_places():
+    items = _load_file(PLACES_FILE) + _load_file(MAHA_FILE)
+    for p in items:
+        p["_n"] = [_norm(n) for n in _place_names(p)]  # prepared once, so each keystroke is fast
+    return items
+
+
+PLACES = _load_places()
+# r: 0 = your own places, 1 = head post office (big towns), 2 = sub office, 3 = village
+PLACES.sort(key=lambda p: (p.get("r", 0), len(p["name"])))
+
+
+def local_matches(q, limit=6):
+    """Places whose name (or alias) starts with what was typed. Big towns come first."""
+    nq = _norm(q)
+    if len(nq) < 1:
+        return []
+    out = []
+    for p in PLACES:
+        if any(n.startswith(nq) for n in p["_n"]):
+            out.append(p)
+            if len(out) >= limit:
+                break
+    return out
+
+
+def local_exact(q):
+    nq = _norm(q)
+    for p in PLACES:
+        if nq in p["_n"]:
+            return p
+    return None
+
+
+def place_view(p, lang):
+    """A places.json entry as the page needs it, in the page language when a Marathi name exists."""
+    name = p["name_mr"] if lang == "mr" and p.get("name_mr") else p["name"]
+    region = p["region_mr"] if lang == "mr" and p.get("region_mr") else p.get("region", "")
+    return {"name": name, "region": region, "lat": p["lat"], "lon": p["lon"]}
+
+
+def _region(x):
+    """District and state, without repeating the place's own name ('Pune, Maharashtra')."""
+    return ", ".join(part for part in (x.get("admin2"), x.get("admin1")) if part and part != x.get("name"))
+
+
+def in_maharashtra(x):
+    """True only for places the geocoder files under Maharashtra (English or Marathi spelling)."""
+    return (x.get("admin1") or "").strip() in ("Maharashtra", "महाराष्ट्र")
+
+
 def find_location(name, lang="en"):
-    # "language" makes the API return the place and country name in Marathi when it can.
-    r = requests.get(GEOCODE_URL, params={"name": name, "count": 1, "language": lang}, timeout=10)
+    mine = local_exact(name)
+    if mine:
+        v = place_view(mine, lang)
+        return {"name": v["name"], "country": v["region"], "lat": v["lat"], "lon": v["lon"]}
+    # "language" makes the API return the place and region names in Marathi when it can.
+    r = requests.get(GEOCODE_URL, params={"name": name, "count": 10, "language": lang,
+                                          "countryCode": "IN"}, timeout=10)
     r.raise_for_status()
-    results = r.json().get("results")
+    results = [x for x in (r.json().get("results") or []) if in_maharashtra(x)]
     if not results:
         return None
     top = results[0]
-    return {"name": top["name"], "country": top.get("country", ""),
+    # "country" holds district + state, so the heading shows exactly which place was found.
+    return {"name": top["name"], "country": _region(top) or top.get("country", ""),
             "lat": top["latitude"], "lon": top["longitude"]}
 
 
@@ -164,6 +259,9 @@ def index():
         lat_raw = request.form.get("lat", "").strip()
         lon_raw = request.form.get("lon", "").strip()
         switching = bool(request.form.get("switch_lang"))
+        # Set when the user picked a place from the suggestion list.
+        pname = request.form.get("pname", "").strip()[:80]
+        pregion = request.form.get("pregion", "").strip()[:120]
         context.update(place=place, selected_crop=crop)
 
         # Pressing the language button with nothing typed just changes the language.
@@ -176,6 +274,11 @@ def index():
                 loc = gps_location(lat_raw, lon_raw)
                 if loc is None:
                     context["error"] = t["err_gps"]
+                elif pname:
+                    # A suggestion was picked: use its exact coordinates, keep its name and district.
+                    loc["name"] = pname
+                    loc["country"] = pregion
+                    context.update(lat=loc["lat"], lon=loc["lon"], pname=pname, pregion=pregion)
                 else:
                     loc["name"] = f'{t["your_location"]} ({loc["lat"]}, {loc["lon"]})'
                     context.update(lat=loc["lat"], lon=loc["lon"])
@@ -195,6 +298,42 @@ def index():
         except requests.RequestException:
             context["error"] = t["err_net"]
     return render_template("index.html", **context)
+
+
+@lru_cache(maxsize=512)
+def _suggest(q, lang):
+    """Matching places in Maharashtra. Results are cached, so repeat typing costs no extra API calls."""
+    r = http.get(GEOCODE_URL, params={"name": q, "count": 10, "language": lang,
+                                          "countryCode": "IN"}, timeout=6)
+    r.raise_for_status()
+    out = []
+    for x in (r.json().get("results") or []):
+        if not in_maharashtra(x):
+            continue
+        out.append({"name": x["name"], "region": _region(x), "lat": x["latitude"], "lon": x["longitude"]})
+    return out
+
+
+@app.route("/suggest")
+def suggest():
+    q = request.args.get("q", "").strip()[:60]
+    lang = request.args.get("lang", "en")
+    if lang not in LANGS:
+        lang = "en"
+    if len(q) < 1:
+        return jsonify([])
+    mine = [place_view(p, lang) for p in local_matches(q)]          # local lists come first
+    found = []
+    if len(q) >= 3:                       # the online search only matches partial names from 3 letters
+        try:
+            found = _suggest(q.lower(), lang)
+        except requests.RequestException:
+            found = []                                               # the local lists still work offline
+    # drop service results that are the same place as one of yours (within about 10 km)
+    found = [f for f in found if not any(abs(f["lat"] - m["lat"]) < 0.1 and abs(f["lon"] - m["lon"]) < 0.1
+                                         for m in mine)]
+    return jsonify((mine + found)[:8])
+
 
 @app.route("/manifest.json")
 def manifest():
